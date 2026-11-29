@@ -199,17 +199,17 @@ PINS = {
     1: ((253, 834), (252, 832)), 2: ((211, 820), (212, 816)),
     3: ((311, 843), (319, 846)), 4: ((166, 829), (152, 832)),
     5: ((339, 897), (336, 897)), 6: ((282, 847), (289, 853)),
-    7: ((216, 868), (212, 876)), 8: ((210, 837), (182, 852)),
-    9: ((186, 819), (186, 814)), 10: ((85, 875), (78, 875)),
+    7: ((216, 868), (212, 876)), 8: ((210, 837), (182, 856)),
+    9: ((186, 819), (186, 814)), 10: ((85, 875), (82, 873)),
     11: ((102, 910), (119, 909)), 12: ((225, 843), (210, 853)),
-    13: ((238, 843), (236, 853)), 14: ((30, 889), (30, 889)),
-    15: ((103, 895), (98, 895)), 16: ((211, 836), (182, 835)),
-    17: ((52, 889), (52, 889)), 18: ((317, 830), (316, 827)),
+    13: ((238, 843), (236, 853)), 14: ((29, 889), (29, 889)),
+    15: ((103, 895), (94, 893)), 16: ((211, 836), (182, 835)),
+    17: ((55, 889), (55, 889)), 18: ((317, 830), (316, 827)),
     19: ((226, 839), (214, 835)), 20: ((86, 823), (86, 821)),
-    21: ((30, 906), (30, 906)), 22: ((175, 820), (164, 814)),
+    21: ((29, 907), (29, 907)), 22: ((175, 820), (164, 814)),
     23: ((261, 846), (264, 853)), 24: ((55, 847), (55, 847)),
-    25: ((52, 906), (52, 906)), 26: ((152, 840), (138, 850)),
-    27: ((168, 818), (142, 814)),
+    25: ((55, 907), (55, 907)), 26: ((152, 840), (138, 850)),
+    27: ((168, 818), (136, 814)),
 }
 
 STATS = [
@@ -265,10 +265,11 @@ def pill(d, x, y, text, fill, f=None, pad_x=7, h=19):
 
 
 def circled_number(d, cx, cy, n, fill=NAVY, r=9):
-    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=fill)
-    f = font(SANS_B, 14)
     t = str(n)
-    d.text((cx - text_w(f, t) // 2, cy - 8), t, font=f, fill="#FFFFFF")
+    f = font(SANS_B, 14)
+    r = max(r, text_w(f, t) // 2 + 4)
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=fill)
+    d.text((cx, cy), t, font=f, fill="#FFFFFF", anchor="mm")
 
 # ------------------------------------------------------------ world map data
 # Coarse equirectangular continent polygons (lon, lat). Dot grid: pitch 4 px.
@@ -622,8 +623,8 @@ def render():
 
     img = Image.new("RGB", (W, H), CREAM)
     d = ImageDraw.Draw(img)
-    f_serif_b36 = font(SERIF_B, 36)
-    f_serif_b26 = font(SERIF_B, 26)
+    f_serif_b36 = font(SERIF_B, 32)
+    f_serif_b26 = font(SERIF_B, 23)
     f_serif_b20 = font(SERIF_B, 20)
     f_serif_b16 = font(SERIF_B, 16)
     f_serif_b14 = font(SERIF_B, 14)
@@ -644,11 +645,11 @@ def render():
     total_w = (text_w(f_serif_b36, masthead) + text_w(f_serif_b26, " — ")
                + text_w(f_serif_b26, date))
     x = 512 - total_w // 2
-    draw_text_checked(d, (x, 36), masthead, f_serif_b36, NAVY, (16, 30, 1008, 72))
+    draw_text_checked(d, (x, 34), masthead, f_serif_b36, NAVY, (16, 30, 1008, 72))
     x += text_w(f_serif_b36, masthead)
-    draw_text_checked(d, (x, 40), " — ", f_serif_b26, RED, (16, 30, 1008, 72))
+    draw_text_checked(d, (x, 39), " — ", f_serif_b26, RED, (16, 30, 1008, 72))
     x += text_w(f_serif_b26, " — ")
-    draw_text_checked(d, (x, 40), date, f_serif_b26, NAVY, (16, 30, 1008, 72))
+    draw_text_checked(d, (x, 39), date, f_serif_b26, NAVY, (16, 30, 1008, 72))
     # ---- Band 3: top-3 deck (16,72,992,22)
     deck = ("1. Kunar blast kills 10 near school  ·  "
             "2. Moscow claims 1,246 drones downed — unverified  ·  "
@@ -786,7 +787,7 @@ def render():
             lat -= 4.34
         lon += 3.45
     # world dock (empty South Pacific)
-    d.rectangle([19, 880, 65, 916], outline="#4A5568", width=1)
+    d.rectangle([16, 879, 70, 918], outline="#4A5568", width=1)
     # leader lines + anchor dots first, then pills on top
     pill_boxes = []
     for s in STORIES:
@@ -797,14 +798,14 @@ def render():
     for s in STORIES:
         (ax, ay), (px, py) = PINS[s["num"]]
         n = s["num"]
-        pw = 16 if n < 10 else 20
-        x0, y0 = px - pw // 2, py - 7
-        d.rounded_rectangle([x0, y0, x0 + pw, y0 + 15], radius=7,
+        pw = 18 if n < 10 else 25
+        x0, y0 = px - pw // 2, py - 8
+        d.rounded_rectangle([x0, y0, x0 + pw, y0 + 17], radius=8,
                             fill=REGION_COLORS[s["region"]], outline="#FFFFFF",
                             width=1)
-        draw_centered(d, px, py - 5, str(n), f_sans_b14, "#FFFFFF",
-                      (x0, y0, x0 + pw, y0 + 15))
-        pill_boxes.append((x0, y0, x0 + pw, y0 + 15))
+        d.text((px, py), str(n), font=f_sans_b14, fill="#FFFFFF",
+               anchor="mm")
+        pill_boxes.append((x0, y0, x0 + pw, y0 + 17))
     # pill non-overlap assertion (351 pairs)
     for i in range(len(pill_boxes)):
         for j in range(i + 1, len(pill_boxes)):
@@ -822,11 +823,11 @@ def render():
         x0 = 376 if col == 0 else 694
         y0 = 809 + row * 18
         n = s["num"]
-        pw = 16 if n < 10 else 20
-        d.rounded_rectangle([x0, y0, x0 + pw, y0 + 15], radius=7,
+        pw = 18 if n < 10 else 25
+        d.rounded_rectangle([x0, y0, x0 + pw, y0 + 17], radius=8,
                             fill=REGION_COLORS[s["region"]])
-        draw_centered(d, x0 + pw // 2, y0 + 2, str(n), f_sans_b14, "#FFFFFF",
-                      (x0, y0, x0 + pw, y0 + 15))
+        d.text((x0 + pw // 2, y0 + 8), str(n), font=f_sans_b14,
+               fill="#FFFFFF", anchor="mm")
         tx = x0 + pw + 5
         stem = s["stem"] + " "
         w_stem = draw_text_checked(d, (tx, y0 + 2), stem, f_sans_b14, NAVY,
